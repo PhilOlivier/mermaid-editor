@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a34; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a48; }
+
+/* CodeMirror overrides — match prototype palette */
+.cm-editor {
+  background: #16161a !important;
+  height: 100%;
+}
+.cm-editor .cm-content {
+  font-family: 'Departure Mono', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 18px 20px;
+  caret-color: #7c6aff;
+}
+.cm-editor .cm-gutters {
+  background: #16161a;
+  border-right: 1px solid #2a2a34;
+  color: #6e6e82;
+}
+.cm-editor.cm-focused { outline: none !important; }
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
+  background: rgba(124, 106, 255, 0.3) !important;
+}
+.cm-editor .cm-cursor {
+  border-left-color: #7c6aff !important;
+}
+.cm-editor .cm-activeLine {
+  background: rgba(124, 106, 255, 0.06) !important;
+}
+.cm-editor .cm-activeLineGutter {
+  background: rgba(124, 106, 255, 0.08) !important;
+  color: #e2e2e8 !important;
+}
