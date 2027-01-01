@@ -45,3 +45,7 @@ npm run dev
 Then open `http://localhost:5173`. `npm run build` writes the finished site to `dist`.
 
 Built with React, TypeScript, Vite, Tailwind CSS, CodeMirror and Mermaid.
+
+## Licence
+
+[MIT](LICENSE): free to use, change and share.
