@@ -45,7 +45,7 @@ export default function App() {
   const {
     filename, content, setContent,
     openFile, browseAndOpen, saveFile, newFile,
-    recentHandles, saveStatus,
+    recentHandles, saveStatus, saveError,
   } = useFile(handleContentChange, render)
 
   useEffect(() => { render(content) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -216,7 +216,7 @@ export default function App() {
         </div>
       </div>
 
-      <StatusBar status={status} saveStatus={saveStatus} content={content} zoom={zoom} />
+      <StatusBar status={status} saveStatus={saveStatus} saveError={saveError} content={content} zoom={zoom} />
     </div>
   )
 }

@@ -57,6 +57,7 @@ export function useFile(
   const [handle,        setHandle]        = useState<FileSystemFileHandle | null>(null)
   const [content,       setContentState]  = useState(loadDraft)
   const [saveStatus,    setSaveStatus]    = useState<SaveStatus>('saved')
+  const [saveError,     setSaveError]     = useState('')
   const [recentHandles, setRecentHandles] = useState<RecentHandle[]>([])
 
   const handleRef            = useRef<FileSystemFileHandle | null>(null)
@@ -74,6 +75,24 @@ export function useFile(
     void loadRecentHandles().then(setRecentHandles)
   }, [])
 
+  const reportError = useCallback((err: unknown, writing = false) => {
+    const { name, message } = err as DOMException
+    // From a picker this means the person closed it. From a write it's a failure.
+    if (name === 'AbortError' && !writing) return
+    console.error(err)
+    setSaveError(`${name}: ${message}`)
+    setSaveStatus('error')
+  }, [])
+
+  // The recent list is a convenience, so a failure here must never stop a save.
+  const addToRecent = useCallback(async (h: FileSystemFileHandle) => {
+    try {
+      setRecentHandles(await pushRecentHandle(h))
+    } catch (err) {
+      console.warn('Could not update recent files', err)
+    }
+  }, [])
+
   const doSave = useCallback(async (h: FileSystemFileHandle, text: string) => {
     setSaveStatus('saving')
     try {
@@ -86,9 +105,9 @@ export function useFile(
       clearDraft(text)
       setSaveStatus('saved')
     } catch (err) {
-      if ((err as DOMException).name !== 'AbortError') setSaveStatus('error')
+      reportError(err, true)
     }
-  }, [])
+  }, [reportError])
 
   // Writes an edit that is still waiting for auto-save. Call it before switching
   // files, or the old file's text would be written to the new one.
@@ -116,11 +135,11 @@ export function useFile(
       setSaveStatus('saved')
       if (onImmediateRenderRef.current) onImmediateRenderRef.current(text)
       else onContentChangeRef.current(text)
-      setRecentHandles(await pushRecentHandle(h))
+      await addToRecent(h)
     } catch (err) {
-      if ((err as DOMException).name !== 'AbortError') setSaveStatus('error')
+      reportError(err)
     }
-  }, [flushPendingSave])
+  }, [flushPendingSave, addToRecent, reportError])
 
   const browseAndOpen = useCallback(async () => {
     try {
@@ -130,9 +149,9 @@ export function useFile(
       })
       await openFile(h)
     } catch (err) {
-      if ((err as DOMException).name !== 'AbortError') setSaveStatus('error')
+      reportError(err)
     }
-  }, [openFile])
+  }, [openFile, reportError])
 
   const newFile = useCallback(async () => {
     if (!handleRef.current && !okToDiscard(contentRef.current)) return
@@ -151,11 +170,11 @@ export function useFile(
       storeDraft('')
       if (onImmediateRenderRef.current) onImmediateRenderRef.current('')
       else onContentChangeRef.current('')
-      setRecentHandles(await pushRecentHandle(h))
+      await addToRecent(h)
     } catch (err) {
-      if ((err as DOMException).name !== 'AbortError') setSaveStatus('error')
+      reportError(err)
     }
-  }, [doSave, flushPendingSave])
+  }, [doSave, flushPendingSave, addToRecent, reportError])
 
   const saveFile = useCallback(async () => {
     if (!canUseFiles) return
@@ -170,14 +189,14 @@ export function useFile(
         handleRef.current = h
         setHandle(h)
         setFilename(h.name)
-        setRecentHandles(await pushRecentHandle(h))
+        await addToRecent(h)
       } catch (err) {
-        if ((err as DOMException).name !== 'AbortError') setSaveStatus('error')
+        reportError(err)
         return
       }
     }
     await doSave(h, contentRef.current)
-  }, [doSave])
+  }, [doSave, addToRecent, reportError])
 
   const updateContent = useCallback((next: string) => {
     setContentState(next)
@@ -227,6 +246,7 @@ export function useFile(
     filename,
     content,
     saveStatus,
+    saveError,
     recentHandles,
     setContent: updateContent,
     openFile,

@@ -5,6 +5,7 @@ import type { SaveStatus } from '../hooks/useFile'
 interface StatusBarProps {
   status: RenderStatus
   saveStatus: SaveStatus
+  saveError: string
   content: string
   zoom: number
 }
@@ -24,7 +25,7 @@ const RENDER_LABEL: Record<RenderStatus, string> = {
 const SAVE_LABEL: Record<SaveStatus, string | null> = {
   saved:  null,
   saving: 'saving…',
-  error:  'save error',
+  error:  'file error',
 }
 
 const SAVE_TEXT_COLOR: Record<SaveStatus, string> = {
@@ -33,9 +34,9 @@ const SAVE_TEXT_COLOR: Record<SaveStatus, string> = {
   error:  'text-error',
 }
 
-export default function StatusBar({ status, saveStatus, content, zoom }: StatusBarProps) {
+export default function StatusBar({ status, saveStatus, saveError, content, zoom }: StatusBarProps) {
   const diagramType = detectDiagramType(content)
-  const saveLabel   = SAVE_LABEL[saveStatus]
+  const saveLabel   = saveStatus === 'error' ? `file error: ${saveError}` : SAVE_LABEL[saveStatus]
 
   return (
     <div className="flex items-center gap-4 px-4 h-7 border-t border-border bg-surface font-mono text-[11px] text-text-dim flex-shrink-0 select-none">
@@ -47,7 +48,7 @@ export default function StatusBar({ status, saveStatus, content, zoom }: StatusB
       {saveLabel && (
         <>
           <span className="text-border">·</span>
-          <span className={SAVE_TEXT_COLOR[saveStatus]}>{saveLabel}</span>
+          <span className={`${SAVE_TEXT_COLOR[saveStatus]} truncate`} title={saveLabel}>{saveLabel}</span>
         </>
       )}
 
